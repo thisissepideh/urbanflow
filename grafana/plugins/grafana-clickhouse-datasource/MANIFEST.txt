@@ -1,0 +1,46 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+{
+  "manifestVersion": "2.0.0",
+  "signatureType": "grafana",
+  "signedByOrg": "grafana",
+  "signedByOrgName": "Grafana Labs",
+  "plugin": "grafana-clickhouse-datasource",
+  "version": "4.23.5",
+  "time": 1794309246104,
+  "keyId": "7e4d0c6a708866e7",
+  "files": {
+    "README.md": "d4e3dbe61f39504d4592173f92f3cf7a2dd4a52ddaa5824d8fbb68ef177b4fbe",
+    "CHANGELOG.md": "e7c00e12585f218f3d5098470d311a3696dcd94681e65007d59fa1ca87efb7b8",
+    "plugin.json": "cde55855024011570e6c9a7c1dbc19a27013621fad76f279b482bfcc5ba25fc6",
+    "schema/dsconfig.json": "ac9c18a8c125c083037898b802fa7d901130407aea4bec7a60fe42e3706deeeb",
+    "schema/v0alpha1.json": "e4a6fcc05b4ffd27a6103d9e67bad538612f4c010eeeb204116b57b9917927e1",
+    "schema/v0alpha1/settings.json": "0d027de9cba6f2983a3d061e862d086684ab76bca4874add2c92c995d7ccf5c4",
+    "schema/v0alpha1/settings.examples.json": "0dda5af2c4204ab50b420dc75a7d8886ce28ee2d3d9e04a505db115291e1a3a7",
+    "module.js": "5dcaf23e8be243e5c096a4c262f9a7d90fda8d4ec2b7b87c1bb78615d166b867",
+    "img/logo.svg": "838199055d86584ff105e5e91013203a6acb7d3f2061ae27678786125ab11f09",
+    "gpx_clickhouse_linux_amd64": "a071e405d91dc29e36608d47bbaa89925f4aa15f44c49045075902dfe075b225",
+    "LICENSE": "cdd15e614b50e88443fe574ad56bde5ba697d958a45376431638eea816e3bfc3",
+    "dashboards/system-dashboards.json": "017881431af913d3c8f776b4dab51e8a153745b016a964bb1ec3c99f52704af4",
+    "dashboards/otel-service-dashboard.json": "fdf1f1adb4fc042ff02288d3f4d8720cd8c17948d7967d7cb2993951e5f9a633",
+    "dashboards/cluster-analysis.json": "8a680a1a3bd351f7b69d57f014362462d00aa4e14f1d10a27807ee0185d62dd4",
+    "dashboards/otel-traces-explorer.json": "321403f50213f4a468f5e22598371ad9815c8349a8f2f713517d38e871fc3750",
+    "dashboards/otel-logs-explorer-json.json": "70d53cec6993a3ebedc8ceeda0c423c7bbfa2212cf02aaf8beb5cb3c973cd63c",
+    "dashboards/otel-logs-explorer.json": "a2f608facf73e40952e2900e58b54d99c0f842486df03b8d1d5a9f4f0ebd9276",
+    "dashboards/query-analysis.json": "a60de6ef77d48b5a42009cd9dfbca95636171ae6386f58b71152f43ed6f35780",
+    "dashboards/data-analysis.json": "21b7309f1fe23cc59af3c254d44c2cfcc4cfdbb194a494c50fd8be2f3f4dfabd",
+    "go_plugin_build_manifest": "8f44cc40ff213bdddcf363d72b12eb58c1d55e2cb09a558805561212e2c50c34",
+    "module.js.map": "8c0bdd2071e1ef0da21fe7814e43e56c1b19bdb382edfeec546f450e61f25f0d"
+  }
+}
+-----BEGIN PGP SIGNATURE-----
+
+wsA/BAETCgBtBYJq8vx+CRB+TQxqcIhm50UUAAAAAAAcACBzYWx0QG5vdGF0
+aW9ucy5vcGVucGdwanMub3JnL6B7zQb7B+SsvhkOIsq8ItmiSiuMnbxqHOlw
+GauUeBcWIQTzOyW2kQdOhGNlcPN+TQxqcIhm5wAAdXACCQF539ydWrDPC6Ck
+wSUT6e1ImLOr/gH1LktjE/u/J/uL4ItWvO9AVsTpZV1m2PGb8lvG6JGp5qZp
+fhaijE99Qs484gIJAS49dt1Urfia48qfpLY8PAynsmofaciMQ4C5JXarN/tO
+2U6WdzoD8JTGgCfgiErT6GenIrweDyVYs5fFH1wVw28Y
+=3oEK
+-----END PGP SIGNATURE-----

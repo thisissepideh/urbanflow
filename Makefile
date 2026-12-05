@@ -1,0 +1,46 @@
+.PHONY: up down reset hdfs-dirs load-dim job sim sim-fast logs check status
+CH = docker compose exec -T clickhouse clickhouse-client -u urban --password urban123 -d urbanflow
+
+up:
+	docker compose up -d kafka kafka-init namenode datanode clickhouse grafana
+	@echo "Wait ~1 min, then run: make hdfs-dirs load-dim"
+
+hdfs-dirs:
+	docker compose exec namenode hdfs dfs -mkdir -p /urbanflow/bronze/traffic_events /urbanflow/rejected/invalid_events /urbanflow/checkpoints
+	docker compose exec namenode hdfs dfs -chmod -R 777 /urbanflow
+
+load-dim:
+	$(CH) --query "TRUNCATE TABLE dim_streets"
+	$(CH) --query "INSERT INTO dim_streets FORMAT CSVWithNames" < data/Tehran_Streets_By_District.csv
+	$(CH) --query "SELECT count() AS streets FROM dim_streets"
+
+job:
+	docker compose --profile job up -d spark-job
+
+sim:
+	@test -d .venv || python3 -m venv .venv
+	.venv/bin/pip install -q -r simulator/requirements.txt
+	cd simulator && ../.venv/bin/python simulator.py --bootstrap localhost:29092
+
+sim-fast:
+	@test -d .venv || python3 -m venv .venv
+	.venv/bin/pip install -q -r simulator/requirements.txt
+	cd simulator && ../.venv/bin/python simulator.py --bootstrap localhost:29092 --speedup 60
+
+logs:
+	docker compose logs -f --tail=100 spark-job
+
+check:
+	@echo "--- valid events";   $(CH) --query "SELECT count() FROM traffic_events"
+	@echo "--- aggregates";     $(CH) --query "SELECT count() FROM traffic_aggregates_1min"
+	@echo "--- rejects by reason"; $(CH) --query "SELECT reason, sum(cnt) c FROM pipeline_rejects GROUP BY reason ORDER BY c DESC"
+	@echo "--- HDFS"; docker compose exec namenode hdfs dfs -ls -R /urbanflow | head -30
+
+status:
+	docker compose ps
+
+down:
+	docker compose --profile job down
+
+reset:
+	docker compose --profile job down -v

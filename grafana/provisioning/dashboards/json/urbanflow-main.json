@@ -1,0 +1,975 @@
+{
+ "uid": "urbanflow-main",
+ "title": "UrbanFlow - Traffic Monitoring",
+ "tags": [
+  "urbanflow"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 4,
+ "refresh": "30s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "region",
+    "label": "Region",
+    "type": "query",
+    "datasource": {
+     "type": "grafana-clickhouse-datasource",
+     "uid": "clickhouse-urbanflow"
+    },
+    "query": {
+     "editorType": "sql",
+     "rawSql": "SELECT DISTINCT district_id AS region_id FROM urbanflow.dim_streets ORDER BY region_id",
+     "queryType": "table",
+     "format": 0
+    },
+    "definition": "SELECT DISTINCT district_id AS region_id FROM urbanflow.dim_streets ORDER BY region_id",
+    "refresh": 1,
+    "multi": true,
+    "includeAll": true,
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    }
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Traffic Monitoring",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Vehicles (selected range)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT sum(vehicle_count_sum) AS vehicles FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Average speed",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "velocitykmh",
+     "decimals": 1,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT avg(avg_speed) AS avg_speed FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Average density (0-1)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT avg(avg_density) AS density FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Peak density",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT max(max_density) AS peak FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Average speed over time",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "velocitykmh",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 1,
+     "queryType": "timeseries",
+     "rawSql": "SELECT $__timeInterval(window_start) AS time, avg(avg_speed) AS avg_speed FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region) GROUP BY time ORDER BY time",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Traffic density over time",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 5,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 1,
+     "queryType": "timeseries",
+     "rawSql": "SELECT $__timeInterval(window_start) AS time, avg(avg_density) AS avg_density, max(max_density) AS peak_density FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region) GROUP BY time ORDER BY time",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Vehicles per minute",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 13,
+    "w": 9,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 1,
+     "queryType": "timeseries",
+     "rawSql": "SELECT $__timeInterval(window_start) AS time, sum(vehicle_count_sum) AS vehicles FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region) GROUP BY time ORDER BY time",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "table",
+   "title": "Most congested streets (top 10)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 9,
+    "y": 13,
+    "w": 15,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {},
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT street_name AS street, region_name AS region, round(avg(avg_density),2) AS density, round(max(max_density),2) AS peak, round(avg(avg_speed),1) AS speed_kmh, round(avg(speed_drop),1) AS drop_kmh FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region) GROUP BY street_id, region_id, street_name, region_name ORDER BY density DESC LIMIT 10",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "bargauge",
+   "title": "Average speed by region",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 21,
+    "w": 12,
+    "h": 12
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "velocitykmh",
+     "min": 0,
+     "max": 100,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "",
+     "values": true
+    },
+    "namePlacement": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT region_name AS region, round(avg(avg_speed),1) AS avg_speed FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region) GROUP BY region_id, region_name ORDER BY region_id",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "bargauge",
+   "title": "Average density by region",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 21,
+    "w": 12,
+    "h": 12
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "max": 1,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "",
+     "values": true
+    },
+    "namePlacement": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT region_name AS region, round(avg(avg_density),2) AS avg_density FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) AND region_id IN ($region) GROUP BY region_id, region_name ORDER BY region_id",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "row",
+   "title": "Pipeline Monitoring",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 33,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 13,
+   "type": "stat",
+   "title": "Valid events (range)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 34,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT count() AS valid FROM urbanflow.traffic_events WHERE $__timeFilter(ingest_time)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "type": "stat",
+   "title": "Rejected records (range)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 34,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT sum(cnt) AS rejected FROM urbanflow.pipeline_rejects WHERE reason = '__records__' AND $__timeFilter(ts)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "type": "stat",
+   "title": "Reject rate %",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 34,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT round(100 * r / (r + v), 2) AS pct FROM (SELECT (SELECT sum(cnt) FROM urbanflow.pipeline_rejects WHERE reason = '__records__' AND $__timeFilter(ts)) AS r, (SELECT count() FROM urbanflow.traffic_events WHERE $__timeFilter(ingest_time)) AS v)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "stat",
+   "title": "Current lag (s)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 34,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT dateDiff('second', max(event_time), now()) AS lag_s FROM urbanflow.traffic_events",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "type": "timeseries",
+   "title": "Processing latency (ingest - event time)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 38,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 1,
+     "queryType": "timeseries",
+     "rawSql": "SELECT $__timeInterval(ingest_time) AS time, avg(dateDiff('millisecond', event_time, ingest_time))/1000 AS avg_latency_s, quantile(0.95)(dateDiff('millisecond', event_time, ingest_time))/1000 AS p95_latency_s FROM urbanflow.traffic_events WHERE $__timeFilter(ingest_time) GROUP BY time ORDER BY time",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "type": "timeseries",
+   "title": "Valid events per minute",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 38,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 1,
+     "queryType": "timeseries",
+     "rawSql": "SELECT $__timeInterval(ingest_time) AS time, count() AS valid_events FROM urbanflow.traffic_events WHERE $__timeFilter(ingest_time) GROUP BY time ORDER BY time",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "type": "timeseries",
+   "title": "Rejected records per minute",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 46,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 1,
+     "queryType": "timeseries",
+     "rawSql": "SELECT $__timeInterval(ts) AS time, sum(cnt) AS rejected FROM urbanflow.pipeline_rejects WHERE reason = '__records__' AND $__timeFilter(ts) GROUP BY time ORDER BY time",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "type": "table",
+   "title": "Rejects by reason",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 46,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {},
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT reason, sum(cnt) AS occurrences FROM urbanflow.pipeline_rejects WHERE reason != '__records__' AND $__timeFilter(ts) GROUP BY reason ORDER BY occurrences DESC",
+     "refId": "A"
+    }
+   ]
+  }
+ ]
+}

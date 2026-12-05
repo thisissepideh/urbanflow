@@ -1,0 +1,31 @@
+street_id,street_name,region_id,free_flow_speed,road_capacity
+101,Valiasr Street,1,65.0,147
+102,Azadi Street,1,55.0,151
+103,Enghelab Street,1,65.0,167
+104,Shariati Street,1,65.0,157
+105,Resalat Expressway,1,80.0,208
+106,Hemmat Expressway,3,90.0,206
+107,Modarres Expressway,3,90.0,216
+108,Chamran Expressway,3,85.0,233
+109,Kordestan Highway,3,80.0,228
+110,Karimkhan Street,3,55.0,150
+111,Vanak Street,6,40.0,91
+112,Pasdaran Street,6,60.0,163
+113,Jordan Street,6,50.0,99
+114,Gandhi Street,6,45.0,91
+115,Mirdamad Street,6,65.0,163
+116,Sattarkhan Street,8,65.0,150
+117,Tehranpars Street,8,65.0,151
+118,Piroozi Street,8,55.0,171
+119,Shahrak-e-Gharb Blvd,8,45.0,95
+120,Kashani Blvd,8,85.0,205
+121,Naser Khosrow Street,12,50.0,95
+122,Jomhouri Street,12,65.0,146
+123,Ferdowsi Street,12,50.0,104
+124,Hafez Street,12,45.0,95
+125,Sadeghieh Blvd,12,50.0,101
+126,Navab Expressway,15,80.0,208
+127,Shahid Rajaee Street,15,60.0,156
+128,Ayatollah Saeedi Expressway,15,90.0,236
+129,Beheshti Street,15,65.0,159
+130,Mofatteh Street,15,50.0,99
