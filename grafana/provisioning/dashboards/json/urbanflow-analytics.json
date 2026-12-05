@@ -1,0 +1,726 @@
+{
+ "uid": "urbanflow-analytics",
+ "title": "UrbanFlow - Traffic Analytics",
+ "tags": [
+  "urbanflow"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "1m",
+ "time": {
+  "from": "now-3d",
+  "to": "now"
+ },
+ "templating": {
+  "list": []
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Rush hours (Tehran time)",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Busiest hour",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT concat(lpad(toString(toHour(window_start, 'Asia/Tehran')), 2, '0'), ':00') AS hour FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY hour ORDER BY avg(avg_density) DESC LIMIT 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Quietest hour",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT concat(lpad(toString(toHour(window_start, 'Asia/Tehran')), 2, '0'), ':00') AS hour FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY hour ORDER BY avg(avg_density) ASC LIMIT 1",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Peak avg density (busiest hour)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 2
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT round(max(d), 2) AS density FROM (SELECT avg(avg_density) AS d FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY toHour(window_start, 'Asia/Tehran'))",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Lowest avg speed (rush hour)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 1,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "velocitykmh",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT round(min(s), 1) AS speed FROM (SELECT avg(avg_speed) AS s FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY toHour(window_start, 'Asia/Tehran'))",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "bargauge",
+   "title": "Average density by hour of day",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 12,
+    "h": 14
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 2,
+     "max": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "",
+     "values": true
+    },
+    "namePlacement": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT concat(lpad(toString(toHour(window_start, 'Asia/Tehran')), 2, '0'), ':00') AS hour, round(avg(avg_density), 3) AS density FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY hour ORDER BY hour",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "bargauge",
+   "title": "Average speed by hour of day",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 5,
+    "w": 12,
+    "h": 14
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "velocitykmh",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "",
+     "values": true
+    },
+    "namePlacement": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT concat(lpad(toString(toHour(window_start, 'Asia/Tehran')), 2, '0'), ':00') AS hour, round(avg(avg_speed), 1) AS speed FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY hour ORDER BY hour",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "row",
+   "title": "Days and regions",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 19,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Hourly density across days (daily cycles)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 20,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 12,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 1,
+     "queryType": "timeseries",
+     "rawSql": "SELECT toStartOfHour(window_start) AS time, avg(avg_density) AS avg_density, max(max_density) AS peak_density FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY time ORDER BY time",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "bargauge",
+   "title": "Compare days: average density",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 20,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 3,
+     "max": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "",
+     "values": true
+    },
+    "namePlacement": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT toString(toDate(window_start, 'Asia/Tehran')) AS day, round(avg(avg_density), 3) AS density FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY day ORDER BY day",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "bargauge",
+   "title": "Busiest regions (average density)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 28,
+    "w": 12,
+    "h": 12
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 3,
+     "max": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "",
+     "values": true
+    },
+    "namePlacement": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT region_name AS region, round(avg(avg_density), 3) AS density FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY region_id, region_name ORDER BY density DESC LIMIT 12",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "table",
+   "title": "Streets with the most traffic (top 15)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 28,
+    "w": 12,
+    "h": 12
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {},
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT street_name AS street, region_name AS region, round(avg(avg_vehicle_count)) AS avg_vehicles, round(avg(avg_density), 2) AS density, round(avg(speed_drop), 1) AS drop_kmh FROM urbanflow.traffic_aggregates_1min FINAL WHERE $__timeFilter(window_start) GROUP BY street_id, region_id, street_name, region_name ORDER BY avg_vehicles DESC LIMIT 15",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "type": "row",
+   "title": "Weather impact",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 40,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 14,
+   "type": "table",
+   "title": "Traffic by weather",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 41,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {},
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT weather, count() AS events, round(avg(average_speed), 1) AS speed_kmh, round(avg(traffic_density), 2) AS density, round(avg(speed_drop), 1) AS speed_drop_kmh, round(avg(precipitation), 1) AS precip_mm FROM urbanflow.traffic_events FINAL WHERE $__timeFilter(event_time) GROUP BY weather ORDER BY speed_drop_kmh DESC",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "type": "bargauge",
+   "title": "Speed drop by weather (km/h below free-flow)",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 41,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "velocitykmh",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     },
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "gradient",
+    "showUnfilled": true,
+    "reduceOptions": {
+     "calcs": [],
+     "fields": "",
+     "values": true
+    },
+    "namePlacement": "auto"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 0,
+     "queryType": "table",
+     "rawSql": "SELECT weather, round(avg(speed_drop), 1) AS speed_drop FROM urbanflow.traffic_events FINAL WHERE $__timeFilter(event_time) GROUP BY weather ORDER BY speed_drop DESC",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "timeseries",
+   "title": "Hourly average speed by weather",
+   "datasource": {
+    "type": "grafana-clickhouse-datasource",
+    "uid": "clickhouse-urbanflow"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 49,
+    "w": 24,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "velocitykmh",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 12,
+      "showPoints": "never"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "grafana-clickhouse-datasource",
+      "uid": "clickhouse-urbanflow"
+     },
+     "editorType": "sql",
+     "format": 1,
+     "queryType": "timeseries",
+     "rawSql": "SELECT toStartOfHour(event_time) AS time, avgIf(average_speed, weather IN ('Sunny','Cloudy')) AS dry_speed, avgIf(average_speed, weather = 'Rainy') AS rainy_speed, avgIf(average_speed, weather = 'Snowy') AS snowy_speed FROM urbanflow.traffic_events FINAL WHERE $__timeFilter(event_time) GROUP BY time ORDER BY time",
+     "refId": "A"
+    }
+   ]
+  }
+ ]
+}

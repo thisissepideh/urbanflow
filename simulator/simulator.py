@@ -297,6 +297,7 @@ def main():
     ap.add_argument("--dup-rate", type=float, default=0.03, help="fraction of duplicated records")
     ap.add_argument("--late-rate", type=float, default=0.02, help="fraction of late events (30-90 s old)")
     ap.add_argument("--count", type=int, default=0, help="stop after N events (0 = forever)")
+    ap.add_argument("--until-now", action="store_true", help="stop when simulated time reaches the real current time (for --start in the past)")
     ap.add_argument("--seed", type=int)
     ap.add_argument("--dry-run", action="store_true", help="print to stdout instead of Kafka")
     a = ap.parse_args()
@@ -369,6 +370,10 @@ def main():
         while heap and heap[0][0] <= now and running:
             due, i = heapq.heappop(heap)
             sim_now = sim_start + timedelta(seconds=(now - wall0) * a.speedup)
+            if a.until_now and sim_now >= datetime.now(timezone.utc):
+                print("[sim] simulated time reached now -> history is complete", file=sys.stderr, flush=True)
+                running = False
+                break
             produce_one(sim_now, sensors[i])
             nxt = due + a.interval
             heapq.heappush(heap, (nxt if nxt > now else now + a.interval, i))   # no catch-up burst after sleep
