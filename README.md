@@ -82,3 +82,12 @@ make sim            # ترمینال جدا
 make test-fixture   # نتیجهٔ مورد انتظار را بدون Kafka/Spark حساب می‌کند (۱۱ رد، ۸۵ ردیف معتبر)
 make sim-replay     # همان فایل را به Kafka می‌فرستد؛ بعد با Queryِ چاپ‌شده در test-fixture مقایسه کنید
 ```
+
+## ارتقا از نسخهٔ ۲ به ۲٫۱ (فقط اگر پروژه از قبل در حال اجراست)
+
+ستون‌های `dim_streets` به `region_id` و `region_name` تغییر نام داده‌اند. بدون reset:
+```bash
+make migrate-dim    # جدول dim_streets را دوباره می‌سازد
+make load-dim       # باید 35864 چاپ کند
+```
+و داشبورد اصلی را دوباره Import (Overwrite) کنید.

@@ -1,4 +1,5 @@
-.PHONY: up down reset hdfs-dirs load-dim job sim sim-fast sim-history sim-replay test-fixture logs check status
+FILE ?= data/traffic_events.jsonl
+.PHONY: migrate-dim up down reset hdfs-dirs load-dim job sim sim-fast sim-history sim-replay test-fixture logs check status
 CH = docker compose exec -T clickhouse clickhouse-client -u urban --password urban123 -d urbanflow
 
 up:
@@ -9,9 +10,12 @@ hdfs-dirs:
 	docker compose exec namenode hdfs dfs -mkdir -p /urbanflow/bronze/traffic_events /urbanflow/rejected/invalid_events /urbanflow/checkpoints
 	docker compose exec namenode hdfs dfs -chmod -R 777 /urbanflow
 
+migrate-dim:
+	$(CH) --multiquery < clickhouse/migrate_dim_streets.sql
+
 load-dim:
 	$(CH) --query "TRUNCATE TABLE dim_streets"
-	$(CH) --query "INSERT INTO dim_streets FORMAT CSVWithNames" < data/Tehran_Streets_By_District.csv
+	$(CH) --input_format_with_names_use_header=0 --query "INSERT INTO dim_streets (street_id, region_id, region_name, street_name, free_flow_speed, road_capacity) FORMAT CSVWithNames" < data/Tehran_Streets_By_District.csv
 	$(CH) --query "SELECT count() AS streets FROM dim_streets"
 
 job:
@@ -35,10 +39,10 @@ sim-history:
 sim-replay:
 	@test -d .venv || python3 -m venv .venv
 	.venv/bin/pip install -q -r simulator/requirements.txt
-	cd simulator && ../.venv/bin/python simulator.py --bootstrap localhost:29092 --replay ../data/traffic_events.jsonl
+	cd simulator && ../.venv/bin/python simulator.py --bootstrap localhost:29092 --replay ../$(FILE)
 
 test-fixture:
-	python3 tests/reference_validator.py data/traffic_events.jsonl --sql
+	python3 tests/reference_validator.py $(FILE) --sql
 
 logs:
 	docker compose logs -f --tail=100 spark-job

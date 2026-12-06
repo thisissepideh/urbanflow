@@ -1,18 +1,19 @@
 CREATE DATABASE IF NOT EXISTS urbanflow;
 
 -- Reference table = Tehran_Streets_By_District.csv (loaded by `make load-dim`).
--- Key is (street_id, district_id): one street can pass through several districts.
+-- Key is (street_id, region_id): one street can pass through several regions (districts).
+-- The CSV calls them district_id / district_name; the loader maps them to region_id / region_name.
 CREATE TABLE IF NOT EXISTS urbanflow.dim_streets
 (
     street_id       UInt32,
-    district_id     UInt16,
-    district_name   String,
     street_name     String,
+    region_id       UInt16,
+    region_name     String,
     free_flow_speed Float32,   -- km/h
-    road_capacity   UInt32     -- max vehicles in one sampling interval
+    road_capacity   UInt32     -- max vehicles in one 10-second sampling interval
 )
 ENGINE = ReplacingMergeTree
-ORDER BY (district_id, street_id);
+ORDER BY (street_id, region_id);
 
 -- Valid, deduplicated, enriched events
 CREATE TABLE IF NOT EXISTS urbanflow.traffic_events
@@ -32,7 +33,7 @@ CREATE TABLE IF NOT EXISTS urbanflow.traffic_events
     temperature      Float32,    -- Celsius
     precipitation    Float32,    -- mm
     free_flow_speed  Float32,    -- km/h (from reference file)
-    road_capacity    UInt32,     -- (from reference file)
+    road_capacity    UInt32,     -- (from reference file; vehicles per 10 s)
     speed_drop       Float32,    -- free_flow_speed - average_speed
     congestion_ratio Float32,    -- vehicle_count / road_capacity
     kafka_partition  Int32,
