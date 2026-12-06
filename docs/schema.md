@@ -6,7 +6,7 @@
 
 | فیلد | نوع | واحد | بازهٔ معتبر | معنا |
 |---|---|---|---|---|
-| `event_id` | string | - | غیرخالی، یکتا (`evt_<16 hex>`) | شناسهٔ یکتای رویداد؛ کلید حذف تکراری |
+| `event_id` | string | - | غیرخالی و دقیقاً با قالب `evt_` + ۱۶ رقم hex (`^evt_[0-9a-f]{16}$`) | شناسهٔ یکتای رویداد؛ کلید حذف تکراری |
 | `event_time` | string (ISO-8601 UTC) | - | قابل تبدیل به Timestamp، مثل `2026-11-26T08:15:30Z` | زمان وقوع رویداد (Event Time) |
 | `city` | string | - | غیرخالی | نام شهر |
 | `region_id` | int | - | غیرخالی؛ موجود در `Tehran_Streets_By_District` (ستون `district_id`) | شناسهٔ منطقه |
@@ -71,6 +71,7 @@
 | کد | معنا |
 |---|---|
 | `null_event_id` | `event_id` خالی، یا JSON ناقص |
+| `bad_event_id_format` | `event_id` با قالب `evt_<16 hex>` نمی‌خواند |
 | `bad_event_time` | `event_time` قابل تبدیل به Timestamp نیست |
 | `missing_city` | `city` خالی |
 | `bad_region_id` | `region_id` خالی یا ناموجود |
@@ -109,3 +110,11 @@
 - شمارندهٔ `pipeline_rejects`: ردیف `reason = '__records__'` تعداد **رکوردهای** ردشده است؛ بقیهٔ ردیف‌ها تعداد دلیل‌ها (یک رکورد ممکن است چند دلیل داشته باشد).
 - HDFS خام بر اساس زمان Kafka پارتیشن می‌شود (چون Payload خام هنوز Parse نشده). هر batch یک فایل می‌نویسد (`coalesce(1)`).
 - نسخه‌ها: Spark 3.5.1، کانکتور `spark-sql-kafka-0-10_2.12:3.5.1`، Kafka 3.8.0، ClickHouse 24.8، Grafana 11.6.0، Hadoop 3.2.1.
+
+## ۷. مجموعهٔ تست آفلاین (Fixture)
+
+- `data/traffic_events.jsonl`: ۱۰۰ پیام، ۹۶ `event_id` متمایز، ۴ جفت تکراری (خطوط 1 و 2، 5 و 16، 25 و 67، 37 و 49)، هر ۲۲ منطقه.
+- طبق قواعد این سند **۱۱ رکورد نامعتبر** دارد: خطوط 3، 29، 35، 46، 52، 53، 66، 77، 80، 87، 97. (خطوط 35 و 66 دارای `street_name = __INVALID_STREET_NAME__` هستند.)
+- خروجی مورد انتظار بعد از Pipeline: ۱۱ رکورد در `rejected`، و **۸۵ ردیف** در `traffic_events` (۸۹ رکورد معتبر منهای ۴ نسخهٔ تکراری).
+- `make test-fixture`: همین را بدون Kafka و Spark با `tests/reference_validator.py` حساب می‌کند.
+- `make sim-replay`: فایل را به Kafka می‌فرستد. `event_time` به‌طور پیش‌فرض طوری جابه‌جا می‌شود که تازه‌ترین رویداد «الان» باشد (وگرنه رویدادهای قدیمی از Watermark عقب می‌افتند)، و تکراری‌ها یکسان می‌مانند.

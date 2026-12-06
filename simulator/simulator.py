@@ -197,8 +197,13 @@ def _snow_mild(e, rng):
 def _cloudy_heavy(e, rng):
     e["weather"], e["precipitation"] = "Cloudy", round(rng.uniform(5, 30), 1)
 
+def _bad_event_id_format(e, rng):
+    e["event_id"] = rng.choice([f"evt_{uuid.uuid4().hex[:10]}", f"EVT-{rng.randint(1000, 99999)}",
+                                f"evt_{'z' * 16}", uuid.uuid4().hex[:16]])
+
 FAULTS = {
     "null_event_id": _set("event_id", None),
+    "bad_event_id_format": _bad_event_id_format,
     "missing_field": _missing,
     "bad_event_time": _set("event_time", "2026-13-45 25:61:99"),
     "empty_city": _set("city", ""),
@@ -283,6 +288,48 @@ class KafkaSink:
         self.p.flush(30)
 
 
+# ---- replay a JSONL fixture ---------------------------------------------------------------------
+def replay(a):
+    """Send the lines of a JSONL file to Kafka as they are (faulty and duplicate lines included).
+    By default event_time is shifted so that the newest event in the file is 'now' (keeps relative order,
+    duplicates stay identical) - otherwise old events fall behind Spark's watermark."""
+    stats = Counter()
+    sink = DryRunSink() if a.dry_run else KafkaSink(a.bootstrap, a.topic, stats)
+    lines = [l.rstrip("\n") for l in open(a.replay, encoding="utf-8-sig") if l.strip()]
+    recs, times = [], []
+    for l in lines:
+        try:
+            o = json.loads(l)
+        except Exception:
+            o = None
+        recs.append(o)
+        if isinstance(o, dict) and isinstance(o.get("event_time"), str):
+            try:
+                times.append(datetime.strptime(o["event_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc))
+            except ValueError:
+                pass
+    shift = timedelta(0)
+    if times and not a.replay_keep_times:
+        shift = datetime.now(timezone.utc) - max(times)
+    print(f"[sim] replaying {len(lines)} lines from {a.replay} (time shift {shift})", file=sys.stderr, flush=True)
+    for l, o in zip(lines, recs):
+        payload = l
+        if isinstance(o, dict) and shift:
+            try:
+                t = datetime.strptime(o["event_time"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+                o["event_time"] = (t + shift).strftime("%Y-%m-%dT%H:%M:%SZ")
+                payload = json.dumps(o, separators=(",", ":"), ensure_ascii=False)
+            except Exception:
+                pass                                  # invalid / missing event_time is sent untouched
+        key = str(o["street_id"]) if isinstance(o, dict) and o.get("street_id") is not None else None
+        sink.send(key, payload)
+        stats["sent"] += 1
+        if a.replay_rate > 0:
+            time.sleep(1.0 / a.replay_rate)
+    sink.close()
+    print("[sim] replay finished:", dict(stats), file=sys.stderr, flush=True)
+
+
 # ---- main --------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser(description="UrbanFlow traffic simulator")
@@ -299,9 +346,14 @@ def main():
     ap.add_argument("--count", type=int, default=0, help="stop after N events (0 = forever)")
     ap.add_argument("--until-now", action="store_true", help="stop when simulated time reaches the real current time (for --start in the past)")
     ap.add_argument("--seed", type=int)
+    ap.add_argument("--replay", help="send the lines of this JSONL file instead of generating events (e.g. data/traffic_events.jsonl)")
+    ap.add_argument("--replay-rate", type=float, default=20, help="lines per second in replay mode")
+    ap.add_argument("--replay-keep-times", action="store_true", help="do not shift event_time to 'now' in replay mode")
     ap.add_argument("--dry-run", action="store_true", help="print to stdout instead of Kafka")
     a = ap.parse_args()
 
+    if a.replay:
+        return replay(a)
     rng = random.Random(a.seed)
     rows = load_streets(a.streets)
     Ctx.rows = rows

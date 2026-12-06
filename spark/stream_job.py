@@ -155,6 +155,7 @@ region_ok = c("r_district_id").isNotNull()
 street_ok = c("s_street_id").isNotNull()
 reasons = [
     bad(c("event_id").isNull() | (F.trim(c("event_id")) == ""), "null_event_id"),
+    bad(c("event_id").isNotNull() & (F.trim(c("event_id")) != "") & ~c("event_id").rlike("^evt_[0-9a-f]{16}$"), "bad_event_id_format"),
     bad(c("event_ts").isNull(), "bad_event_time"),
     bad(c("city").isNull() | (F.trim(c("city")) == ""), "missing_city"),
     # region group: region_id and region_name must agree with the reference file

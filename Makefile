@@ -1,4 +1,4 @@
-.PHONY: up down reset hdfs-dirs load-dim job sim sim-fast sim-history logs check status
+.PHONY: up down reset hdfs-dirs load-dim job sim sim-fast sim-history sim-replay test-fixture logs check status
 CH = docker compose exec -T clickhouse clickhouse-client -u urban --password urban123 -d urbanflow
 
 up:
@@ -31,6 +31,14 @@ sim-history:
 	@test -d .venv || python3 -m venv .venv
 	.venv/bin/pip install -q -r simulator/requirements.txt
 	cd simulator && ../.venv/bin/python simulator.py --bootstrap localhost:29092 --start $$(python3 -c "from datetime import datetime,timedelta,timezone;print((datetime.now(timezone.utc)-timedelta(days=3)).strftime('%Y-%m-%dT%H:%M:%SZ'))") --speedup 240 --until-now
+
+sim-replay:
+	@test -d .venv || python3 -m venv .venv
+	.venv/bin/pip install -q -r simulator/requirements.txt
+	cd simulator && ../.venv/bin/python simulator.py --bootstrap localhost:29092 --replay ../data/traffic_events.jsonl
+
+test-fixture:
+	python3 tests/reference_validator.py data/traffic_events.jsonl --sql
 
 logs:
 	docker compose logs -f --tail=100 spark-job
