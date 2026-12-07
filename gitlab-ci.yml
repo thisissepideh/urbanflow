@@ -1,0 +1,140 @@
+# UrbanFlow CI/CD
+# Stages: lint -> test -> build -> deploy
+# Full stack (Kafka + HDFS + Spark + ClickHouse + Grafana) is too heavy for a shared runner,
+# so CI checks code, compose file, fixture logic and ClickHouse schema; deploy is manual.
+
+stages:
+  - lint
+  - test
+  - build
+  - deploy
+
+default:
+  interruptible: true
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+# ---------------------------------------------------------------- lint
+lint:python:
+  stage: lint
+  image: python:3.12-slim
+  cache:
+    paths: [.cache/pip]
+  script:
+    - pip install flake8
+    # only syntax errors / undefined names, so style nitpicks don't fail the build
+    - flake8 simulator spark tests --select=E9,F63,F7,F82 --show-source
+    - python -m compileall -q simulator spark tests
+
+lint:compose:
+  stage: lint
+  image: docker:27-cli
+  script:
+    - docker compose config -q
+    - docker compose --profile job config -q
+
+# ---------------------------------------------------------------- test
+test:fixture:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - python tests/reference_validator.py data/traffic_events.jsonl | tee validator.out
+    # numbers documented in README: 11 rejected, 85 rows after dedup
+    - grep -q "rejected records: 11" validator.out
+    - grep -q "EXPECTED rows in traffic_events after dedup: 85" validator.out
+    # shared-street fixture (docs/schema.md section 10.1): 1 rejected, 2 rows after dedup
+    - python tests/reference_validator.py data/traffic_events_shared_street.jsonl | tee validator_shared.out
+    - grep -q "rejected records: 1$" validator_shared.out
+    - grep -q "EXPECTED rows in traffic_events after dedup: 2" validator_shared.out
+  artifacts:
+    when: always
+    paths: [validator.out, validator_shared.out]
+    expire_in: 1 week
+
+test:simulator-dry-run:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - cd simulator
+    - python simulator.py --dry-run --count 50 --seed 1 | tee ../sim.out
+    - test "$(grep -c '^{' ../sim.out)" -ge 50
+  artifacts:
+    paths: [sim.out]
+    expire_in: 1 week
+
+test:clickhouse-schema:
+  stage: test
+  image:
+    name: clickhouse/clickhouse-server:24.8
+    entrypoint: [""]
+  services:
+    - name: clickhouse/clickhouse-server:24.8
+      alias: clickhouse
+      variables:
+        CLICKHOUSE_DB: urbanflow
+        CLICKHOUSE_USER: urban
+        CLICKHOUSE_PASSWORD: urban123
+        CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+  variables:
+    CH: "clickhouse-client --host clickhouse -u urban --password urban123 -d urbanflow"
+  script:
+    - for i in $(seq 1 30); do $CH --query "SELECT 1" >/dev/null 2>&1 && break; sleep 2; done
+    - $CH --multiquery < clickhouse/init.sql
+    - $CH --input_format_with_names_use_header=0 --query "INSERT INTO dim_streets (street_id, region_id, region_name, street_name, free_flow_speed, road_capacity) FORMAT CSVWithNames" < data/Tehran_Streets_By_District.csv
+    - test "$($CH --query 'SELECT count() FROM dim_streets')" = "35864"
+    - $CH --query "SHOW TABLES"
+
+# ---------------------------------------------------------------- build
+build:simulator:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+    IMAGE: $CI_REGISTRY_IMAGE/simulator
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - docker build -f simulator/Dockerfile -t "$IMAGE:$CI_COMMIT_SHORT_SHA" -t "$IMAGE:latest" .
+    - docker run --rm "$IMAGE:$CI_COMMIT_SHORT_SHA" --dry-run --count 5
+    - docker push "$IMAGE:$CI_COMMIT_SHORT_SHA"
+    - docker push "$IMAGE:latest"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# ---------------------------------------------------------------- deploy
+# Needs CI/CD variables (Settings > CI/CD > Variables, Masked + Protected):
+#   SSH_PRIVATE_KEY, SSH_HOST, SSH_USER, DEPLOY_PATH
+deploy:server:
+  stage: deploy
+  image: alpine:3.20
+  interruptible: false
+  environment:
+    name: production
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+  script:
+    - |
+      ssh "$SSH_USER@$SSH_HOST" "
+        set -e
+        cd $DEPLOY_PATH
+        git fetch origin $CI_DEFAULT_BRANCH && git reset --hard origin/$CI_DEFAULT_BRANCH
+        make up
+        sleep 60
+        make hdfs-dirs load-dim
+        make job
+        make status
+      "
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
